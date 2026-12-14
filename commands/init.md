@@ -232,7 +232,7 @@ Shortcuts:
 
   /kosmo-sdlc:cycle <TICKET> [spec]           run all phases end-to-end, gated
   /kosmo-sdlc:cycle <TICKET> --resume         pick up at the last incomplete phase
-  /kosmo-sdlc:cycle <TICKET> --auto           don't pause between phases (still stops on gate fails)
+  /kosmo-sdlc:cycle <TICKET> --auto           also skip in-phase confirmations (phases advance on green anyway; still stops on gate fails)
 
 Where things live:
 
