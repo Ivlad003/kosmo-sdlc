@@ -97,7 +97,7 @@ Example decomposition for AC: *"I can open a drawer to create a new price grid"*
 
 If the user can't yet decide on a requirement's owner, mark it `mixed` and surface it in §5 Open questions.
 
-**Every requirement cites its source.** Under §1 Scope keep a `Requirement → source` table: requirement id, where it comes from (ticket, spec, call, QA comment) and the quoted line. Anything with no source line is not a requirement — it goes to §5 Open questions as "to ask".
+**Every requirement cites its source.** Under §1 Scope keep a `Requirement → source` table: requirement id, where it comes from (ticket, spec, call, QA comment) and the quoted line. Anything with no source line is not a requirement — it goes to §5 Open questions as "to ask". A §5 row says in its Decision column what is done while the question is open (the default taken) or that the work is blocked on it; only a blocking one is put to the user or drafted for the PM.
 
 **Mockup against spec.** Every difference between a mockup and the spec is a question to the user about which of the two is fresher — ask it now (a choice, recommended option first) and record the answer in §5. When the user does not say: labels from the spec, layout from the mockup.
 

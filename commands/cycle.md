@@ -104,6 +104,8 @@ For each phase in the **size-resolved** sequence (see §"Size-adaptive flow"):
    - Fail → stop the cycle. Surface the report. Tell the user the concrete next action (run `/kosmo-sdlc:implement` again, address CRITICAL findings, etc.).
 7. After a green gate, dispatch the next phase at once — no "advance to <next-phase>?" question, with or without `--auto`. Stop only on a failed gate (step 6) or on a decision that belongs to the user: a product decision, a narrowed reading of a ticket phrase, a deviation from the spec or spec drift, the `s` light-flow confirmation, a HIGH finding to defer. Ask that one question, then go on.
 
+   **Before any question, three tests.** Would the answer change what is done next? Is it missing from the ticket, the spec, the code and the track? Is there no default that the spec, the project's rules or an earlier answer already gives? Three times yes → ask, one question, recommended option first. Otherwise take the default, write it in §5 as a `DECIDE` row whose Decision names the default taken, and go on: it comes back in the hand-over block under "What could be reopened". The same tests apply to anything you propose to add to a text for someone else or to another agent's brief: what the reader already has, or will find in the track or the code, is left out.
+
 This auto-advance exists **only inside the cycle**. A phase run by its own command (`/kosmo-sdlc:implement <TICKET>` etc.) ends with its report and `Next: /kosmo-sdlc:<phase> <TICKET>` and starts nothing.
 
 ### 3. Final report

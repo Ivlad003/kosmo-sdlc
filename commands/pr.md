@@ -135,6 +135,8 @@ Then, in the same message, the **hand-over block**. Four fixed slots; the phase 
 
 **Language.** Everything addressed to the user — the summary lines, the slot labels, the verdict, the notes around the drafts — is in the language the user writes in. Only a text someone else will read (the QA comment, the PR body, a commit message) keeps the language of its destination. English reports, tracks and sub-agent output do not set the language of the reply: a block that comes back from a sub-agent in another language is rewritten in the user's language, with the texts to post left word for word.
 
+**Questions in a text to post.** A question to the PM, QA or the client goes into a comment only when the work is blocked on it and it is not already asked (the ticket body, an earlier comment, §5). A point whose default is already taken is not repeated as a question: it is one `Worth knowing` line when the reader could take the behaviour for a bug, and nothing otherwise.
+
 **Kept in the track.** The block is written to the track's `§8 Hand-over` (step 6), so it does not live in one chat. When the user asks in any chat whether the ticket is ready, what to send QA or what to attach: read §8, compare its `As of` SHA with the branch head. Same → print §8 as it is. Moved → refresh the block, write it back, print it. Never rebuild it from what the chat remembers, and never send the user to the chat that produced it.
 
 1. **Readiness verdict** — three answers, each on its own line, none merged into a bare "ready":

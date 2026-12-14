@@ -81,7 +81,7 @@ Open visual questions:
 | - | ------ | ----- | -------- | -------- |
 | 1 | DECIDE | TBD   | {{Q_OR_TBD}} | — |
 
-Statuses: `DECIDE` · `✅ RESOLVED` · `DEFERRED`
+Statuses: `DECIDE` · `✅ RESOLVED` · `DEFERRED`. A `DECIDE` row names in Decision the default taken meanwhile, or says "blocking".
 
 ## §6 Implementation plan
 
