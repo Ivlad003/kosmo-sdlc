@@ -86,7 +86,9 @@ For each phase in the **size-resolved** sequence (see §"Size-adaptive flow"):
    The Notes body of _/sdlc-config.md is project-specific guidance — treat it as
    binding instructions, not flavour. Do your phase per agents/<agent>.md. Return
    ONLY the updated track frontmatter (YAML) and a one-paragraph summary. Do not
-   commit. Do not push (except /kosmo-sdlc:pr-agent).
+   commit. Do not push (except /kosmo-sdlc:pr-agent). Write the summary and anything
+   meant for the user in <the language the user writes in>; texts to post
+   (PR body, QA comment, commits) keep their own language.
    ```
    After constructing the base prompt, read `phase_prompts.<phase>` from `_/sdlc-config.md` frontmatter. If it is non-null and non-empty, append the following block to the prompt:
    ```
@@ -119,7 +121,7 @@ Status: ready_to_merge
 Track:  _/tracks/TICKET-1.md
 ```
 
-Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — the sub-agent's block is relayed verbatim, never summarised.
+Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — nothing of the sub-agent's block is dropped or summarised. The reply is in the user's language ([pr §7](pr.md), Language): a block returned in another language is rewritten, the texts to post left word for word.
 
 If a gate failed:
 

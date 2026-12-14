@@ -153,7 +153,7 @@ Next:
   - /kosmo-sdlc:revalidate TICKET-1 — once the PR is approved and CI is green, before merge
 ```
 
-Below the summary, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md) again, refreshed for the new state (readiness verdict, full QA comment, attachments, post-merge operations).
+Below the summary, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md) again, refreshed for the new state (the three-line readiness verdict, full QA comment, attachments, post-merge operations), in the user's language as that section says.
 
 ## Hard rules
 

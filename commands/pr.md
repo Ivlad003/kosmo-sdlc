@@ -132,20 +132,29 @@ Next:
 
 Then, in the same message, the **hand-over block**. Four fixed slots; the phase is **not done while a slot is empty** (a slot may say "none", with the reason). It is a draft for the user to post — this command never posts it anywhere.
 
-1. **Readiness verdict** — is everything the ticket asks done (name what is not); did the spec change since intake (re-hash the slice against `frontmatter.spec.hash`); what could be reopened, and why.
-2. **QA comment** — the full text, rendered (never in a code fence), in this shape:
+**Language.** Everything addressed to the user — the summary lines, the slot labels, the verdict, the notes around the drafts — is in the language the user writes in. Only a text someone else will read (the QA comment, the PR body, a commit message) keeps the language of its destination. English reports, tracks and sub-agent output do not set the language of the reply: a block that comes back from a sub-agent in another language is rewritten in the user's language, with the texts to post left word for word.
 
-   > Hi @<QA>, in this PR <link>:
-   >
-   > - 2–4 bullets following the ticket's or QA's points
-   >
-   > Not done: … *(only when something the ticket asks is not done)*
-   >
-   > Worth knowing: … *(only for a place QA could really take for a bug)*
-   >
-   > Available on dev for testing.
-   >
-   > Thanks.
+1. **Readiness verdict** — three answers, each on its own line, none merged into a bare "ready":
+   - **Done as asked** — is everything the ticket and the spec ask done; name what was compared (the ticket's points, the spec slice, the mock-up) and what is not done.
+   - **Spec and ticket since intake** — changed or not (re-hash the slice against `frontmatter.spec.hash`, re-read the ticket and its comments); a change is named.
+   - **What could be reopened** — by QA and by the client, each named with the reason: an accepted risk, an open question, a behaviour left as it was, a case not covered by a test. "Nothing" is allowed only with the reason it is nothing.
+2. **QA comment** — the full text as plain rendered text under the bold label: never in a code fence and never as a quote (`>`), so it can be copied with its formatting. The shape, between the two rules below:
+
+---
+
+Hi @<QA>, in this PR <link>:
+
+- 2–4 bullets following the ticket's or QA's points
+
+Not done: … *(only when something the ticket asks is not done)*
+
+Worth knowing: … *(only for a place QA could really take for a bug)*
+
+Available on dev for testing.
+
+Thanks.
+
+---
 
    `<QA>` is the tester the Notes body or the ticket names. No deploy mechanics, no requests to QA.
 3. **Attachments** — the validation evidence (film, Before | After sheets, response diff, QA guide), already copied to `~/Downloads` and listed by file name.
@@ -158,6 +167,7 @@ Then, in the same message, the **hand-over block**. Four fixed slots; the phase 
 - Always a draft PR. Moving it to ready is the user's action.
 - After every push watch CI, the quality gate and mergeability; fix findings in the same PR; never say "ready" on a red gate.
 - The hand-over block (§7) has no empty slot, and is never posted by this command.
+- The reply to the user, the hand-over block's labels included, is in the user's language; only the texts to post keep theirs. The QA comment is never shown as a quote or in a code fence.
 - Never open a PR with unaddressed CRITICAL review findings.
 - Never `--force` push; never push to the resolved default branch.
 - The PR body must be derived from the track — don't paraphrase the AC table; quote it. Reviewers need to see the same text the implementer worked from.

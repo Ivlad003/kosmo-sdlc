@@ -82,6 +82,8 @@ Demo: _/recordings/TICKET-1.20260513-220500.final.webm
 Next: gh pr merge <PR> (or merge via the GitHub UI)
 ```
 
+Below it, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md), refreshed for the state after revalidate and in the user's language: the question the user asks at this point is "can I merge and hand it over", and the block is the answer.
+
 On blocked — surface the specific blocker and point at its fix command:
 
 ```
