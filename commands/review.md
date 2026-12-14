@@ -110,11 +110,11 @@ Sub-agents dispatched: code, security, standards
 
 Reviewer fan-out is parallel; **fix application is sequential** (it consumes findings) but runs in its own context window so reviewer analysis doesn't pollute the fix work.
 
-First, group findings by severity and ask the user which to apply now vs defer:
+First, show the user one verdict table — finding → fix / reject, with the reason — and wait for ONE confirmation. After it, apply, commit and report with no further question:
 
-- CRITICAL → always apply (the gate).
-- HIGH → recommend applying; user can defer with explicit acknowledgement.
-- MEDIUM/LOW → user's call.
+- CRITICAL → always fix (the gate).
+- HIGH → fix unless the reason to reject is stated in the table.
+- MEDIUM/LOW → fix the ones you recommend; a rejected one carries its one-line reason (the accepted risk). Do not propose a follow-up ticket for a finding; the user asks for one if he wants it.
 
 Then dispatch **one** `Agent` call with `subagent_type: kosmo-sdlc:sdlc-impl-agent`, scoped to the approved findings only. The prompt must include:
 
@@ -157,3 +157,4 @@ Next: /kosmo-sdlc:pr TICKET-1
 - Don't fabricate findings to "look thorough". If a sub-agent has nothing in a severity bucket, write `0` and move on.
 - Commit review fixes automatically once the post-fix pipeline passes, using the strategy in `conventions.commit` from `_/sdlc-config.md` (default `via: skill, skill: commit-work`). Never commit on pipeline failure.
 - Pre-existing issues outside the diff are **out of scope** unless the user explicitly asks to expand the review. Report them as informational notes, never as blocking findings.
+- Run by this command (outside `/kosmo-sdlc:cycle`), the phase ends with its report and the `Next: /kosmo-sdlc:<phase> <TICKET>` line and does **not** start the next phase — the user may want to run it in a new chat to keep the context small. Only the cycle orchestrator advances on its own.
