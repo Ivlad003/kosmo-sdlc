@@ -1,5 +1,5 @@
 ---
-description: Walk every unresolved review comment on the PR, decide a verdict (Applied / Rejected / Deferred / Acknowledged / Stale / Duplicate), apply code changes when needed, and post a verdict-prefixed reply. Logs each thread to the track's journal.
+description: Walk every unresolved review comment on the PR, decide a verdict (Applied / Rejected / Deferred / Acknowledged / Stale / Duplicate), show the verdict table, and after one confirmation fix, commit, push, post verdict-prefixed replies and resolve the threads. Logs each thread to the track's journal.
 argument-hint: "[pr-number]"
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 ---
@@ -18,7 +18,7 @@ Phase 5b of the cycle. Replies start with a single verdict word. Bot comments an
 | --- | --- |
 | **Applied** | Code change made that addresses the comment |
 | **Rejected** | Disagreement; the current behavior is intentional |
-| **Deferred** | Valid but out of scope for this PR; logged as follow-up |
+| **Deferred** | Valid but out of scope for this PR; the risk is accepted with a one-line reason |
 | **Acknowledged** | Noted; no code change but no disagreement either |
 | **Stale** | Comment is based on outdated state (rebased, refactored, scope changed) |
 | **Duplicate** | Already addressed by another comment/thread |
@@ -77,7 +77,7 @@ Decision tree:
    - No → likely `Stale` or `Rejected`. State your reading of the current code.
    - Yes → continue.
 2. **Is the suggested change in scope for this PR?**
-   - No (different feature / follow-up) → `Deferred`. Capture in a Linear / Jira / GitHub issue per `ticketing.system`. If `system: "none"`, note as a TODO in the project's tracker.
+   - No (different feature) → `Deferred`. State the accepted risk in one line in the reply and in the track journal. Do not create or propose a follow-up ticket; the user asks for one if he wants it.
    - Yes → continue.
 3. **Do you agree with the suggested fix?**
    - Yes → `Applied`. Make the code change first, then reply.
@@ -85,15 +85,16 @@ Decision tree:
    - No, and the concern is invalid → `Rejected` with reasoning grounded in the code.
 4. **Is it just a description / metadata gripe?** → `Stale` or `Acknowledged`; fix the metadata via `gh pr edit "$PR" --title ... --body ...`. State explicitly whether you updated the metadata.
 
-Group verdicts in a table before posting:
+Group verdicts in one table — per thread, fix or reject, with the reason:
 
 ```
-| # | File:Line | Author | Verdict | Action |
-|---|-----------|--------|---------|--------|
-| 1 | path:42   | Copilot| Applied | edit X |
+| # | File:Line | Author | Verdict  | Fix / reject | Reason                       |
+|---|-----------|--------|----------|--------------|------------------------------|
+| 1 | path:42   | Copilot| Applied  | fix          | trims the name before saving |
+| 2 | path:88   | Copilot| Rejected | reject       | the route is CRUD on purpose |
 ```
 
-Wait for user confirmation before posting unless the user said "auto" up front.
+Wait for **one** confirmation of the table (none when the user said "auto" up front). After it, steps 6–9 run to the end with no further question: fix, commit, push, reply, resolve, hand-over block.
 
 ### 6. Apply code changes (only for "Applied")
 
@@ -101,9 +102,10 @@ For each `Applied` row:
 
 - Make the minimal, focused edit.
 - If a contracts/shared package is touched, rebuild it and verify no consumer regressed.
-- Do not commit or push automatically — let the user batch.
+- Then run the checks the edits can break, commit (the strategy in `conventions.commit`, default the `commit-work` skill) and push — once for the whole table. Scope and split are chosen and reported, not asked.
+- After the push watch CI, the quality gate (if the project has one) and mergeability, as [pr §5a](pr.md) does; fix what turns red in the same PR.
 
-### 7. Post replies
+### 7. Post replies and resolve the threads
 
 Reply to the **root comment id**. Body must:
 
@@ -121,7 +123,7 @@ Top-level review summary (no path) → use the issue comments endpoint:
 gh api -X POST "repos/$REPO/issues/$PR/comments" -f body='Applied. ...'
 ```
 
-Mark `Stale` / `Acknowledged` threads resolved when appropriate (GraphQL `resolveReviewThread` mutation). **Never** auto-resolve `Applied` threads — the original reviewer confirms.
+Then resolve every thread just answered, whatever its verdict (GraphQL `resolveReviewThread` mutation). The user confirmed the table; the reply says what was done or why not.
 
 ### 8. Log to the track's journal
 
@@ -145,19 +147,21 @@ PR #295 — 3 of 5 comments addressed
 Code changes:
   M packages/contracts/src/schemas/.../upsert-customer-service-bundle.dto.schema.ts
 
-Pending: commit + push
+Committed + pushed: <short SHA> · threads resolved: 5 · CI ✅ · quality gate ✅ · mergeable ✅
 Next:
-  - commit + push the applied changes (use the `commit-work` skill)
   - /kosmo-sdlc:pr-comments 295 — re-run when new comments arrive
   - /kosmo-sdlc:revalidate TICKET-1 — once the PR is approved and CI is green, before merge
 ```
 
+Below the summary, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md) again, refreshed for the new state (the three-line readiness verdict, full QA comment, attachments, post-merge operations), and write it to the track's `§8 Hand-over` in place of the previous one.
+
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Never post a reply that doesn't start with a verdict from the table above.
 - Never apply a code change without first reading the cited file at the cited line.
-- Never auto-commit or auto-push. User commits when ready.
-- Never resolve a thread on the reviewer's behalf for `Applied` verdicts.
+- One confirmation — of the verdict table — and nothing after it: fix, commit, push, reply, resolve and the hand-over block follow without another question. Nothing is edited, pushed or posted before that confirmation.
+- Resolve every thread you answered. Never leave an answered thread open for the reviewer to close.
 - Bot and human comments follow the same ceremony. No special-casing.
 - If you can't tell whether a comment is resolved (no GraphQL access, ambiguous thread), surface it to the user instead of guessing.
 - Don't paraphrase the reviewer's comment back at them. They wrote it. Lead with the verdict and what changed.

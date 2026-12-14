@@ -37,8 +37,9 @@ From this skill directory:
 - Preserve `_/sdlc-config.md`, `_/tracks/`, `_/demo/`, `_/recordings/`, `_/kosmo-ralph/`, `_/judge/`.
 - Validate frontmatter with the JSON schemas when writing.
 - Sub-agents: use harness sub-agents if available; else run the phase in-process per `agents/*.md`.
-- Worktrees: optional, **cycle only** — never required for every task.
+- Worktrees: optional, **cycle only** — never required for every task. (That is phase isolation; where a new ticket's branch lives — main checkout or its own worktree — follows `commands/implement.md` §2, by rule, not asked.)
 - Never commit `_/`, credentials, `.env`, or recordings.
+- Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in); commits, PRs, comments and tracks keep their own language.
 
 ## Workflow
 

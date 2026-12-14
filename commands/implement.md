@@ -19,7 +19,7 @@ Phase 2 of the cycle. Reads the track, plans against §6, implements requirement
 
 1. `_/sdlc-config.md` exists. If not → fail with "run /kosmo-sdlc:init first". Read both the frontmatter and the Notes body — the Notes body often carries workspace-specific commands and gotchas that affect how requirements get implemented.
 2. `_/tracks/<TICKET>.md` exists and validates against `schemas/track.schema.json`. If not → fail with "run /kosmo-sdlc:intake <TICKET> first".
-3. Git working tree is clean. If not → ask whether to stash or proceed.
+3. Git working tree is clean. If not → ask whether to stash or proceed. (A new ticket never asks: §2 puts its branch in a worktree instead.)
 
 ## Workflow
 
@@ -31,7 +31,11 @@ Phase 2 of the cycle. Reads the track, plans against §6, implements requirement
 
 ### 2. Branch hygiene
 
-- If `frontmatter.branch` is null: create one using `conventions.branch_pattern` from `_/sdlc-config.md` (default `<type>/<TICKET>`), checkout, push `-u`. Write back to frontmatter. Substitute `<author>` from `git config user.name` if the pattern uses it.
+- If `frontmatter.branch` is null (a new ticket): fetch the trunk (the resolved default branch), then decide where the branch lives — by rule, without asking:
+  - the main checkout is clean and the track of the branch it stands on is closed (`merged` / `abandoned`, or it stands on the trunk) → create the branch there from `origin/<default_branch>`;
+  - another track is still open there (its track not closed, its PR open, or uncommitted work) → create the branch in a new git worktree from `origin/<default_branch>` (the Notes body's worktree recipe, if it has one) and work there;
+  - say which in one line, e.g. `Branch feat/TICKET-2 in the main checkout` or `Branch feat/TICKET-2 in a worktree — TICKET-1 is still open in the main checkout`.
+- Name the branch with `conventions.branch_pattern` from `_/sdlc-config.md` (default `<type>/<TICKET>`), checkout, push `-u`. Write back to frontmatter. Substitute `<author>` from `git config user.name` if the pattern uses it.
 - If `frontmatter.branch` is set: confirm we're on it. If not, ask user before switching.
 
 ### 3. Plan against §6
@@ -130,6 +134,7 @@ Next: /kosmo-sdlc:validate TICKET-1
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Frontmatter must stay schema-valid after every write.
 - Never mark a requirement `done` without `evidence` set.
 - Never disable the pipeline silently. `--no-pipeline` requires the user to type it.
@@ -137,3 +142,5 @@ Next: /kosmo-sdlc:validate TICKET-1
 - Always use existing patterns over new abstractions. Three similar lines are better than a premature abstraction.
 - Commit after each requirement (§4 step 5) using the strategy in `conventions.commit` (default `via: skill, skill: commit-work`). Never `git add -A`; stage only the files for that requirement.
 - Don't auto-push every commit. Push the branch once at branch-creation time; subsequent pushes are the user's call.
+- Don't stop to ask which checks to run or how to split the commits. Pick the narrowest check scope that covers what the diff can break and a logical commit split, go on, and name both in the report (`Checks run: …; not run: …`, `Commits: …`).
+- Run by this command (outside `/kosmo-sdlc:cycle`), the phase ends with its report and the `Next: /kosmo-sdlc:<phase> <TICKET>` line and does **not** start the next phase — the user may want to run it in a new chat to keep the context small. Only the cycle orchestrator advances on its own.

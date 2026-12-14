@@ -21,6 +21,7 @@ The wizard pre-fills every option with a detected default and asks the user to c
 | `validation.base_url` | parsed from `playwright.config.*:use.baseURL` | free text, default `http://localhost:3000` |
 | `conventions.branch_pattern` | recent branch names matching `<word>/<TICKET>` | free text, default `<type>/<TICKET>` |
 | `conventions.commit_style` | last 50 commits' Conventional Commits compliance ratio | conventional / freeform |
+| `reply_language` | the language the user writes to the agent in | that language / English / free text / auto (null) |
 | **Notes body** | not detected | freeform multi-line text |
 | `session.max_tokens` | not detected | optional soft session budget |
 | `session.vault.*` | not detected | optional Obsidian path for session-close |

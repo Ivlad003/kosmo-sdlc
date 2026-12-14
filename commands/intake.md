@@ -31,6 +31,27 @@ Skip the grill only when the ticket + spec already define testable acceptance cr
 
 ## Workflow
 
+### 0. Collect the sources yourself
+
+Before anything is written, gather what the track will quote, so the user does not have to paste it. The ticket id comes from `$1` (§1).
+
+1. **Ticket** — read it through the ticketing connector (`ticketing.mcp`; when that is null, a connector for `ticketing.system` the session already has; for `github`, `gh issue view <id> --json title,body,state,comments`): the body, every comment in order, and the attachment list.
+2. **Images and attachments the connector cannot return** — open the ticket in the browser tools, view them in page order, and save them under `_/tracks/<TICKET>/` (or where the project already keeps ticket attachments), named by their order on the page.
+3. **Spec** — read it from the spec location in `_/sdlc-config.md` (`spec.default_dir`, or the synced location the Notes body names; refresh that copy first when the Notes body says how). `$2` or a path in the ticket still selects the slice (§3).
+4. **Call recording** — when the Notes body names a call-recording source, or the user names one, look for a recording near the ticket's dates (created, reopened, last comment) and read its transcript or summary.
+5. Print a short **Collected** digest — what was read, what could not be reached and why — and wait for the user's go before writing the track:
+
+```
+Collected for TICKET-1
+Ticket: body · 6 comments · 3 attachments (2 images saved to _/tracks/TICKET-1/; 1 .xlsx — the connector returns its name only)
+Spec:   <path> (rows 12-40)
+Call:   1 recording near the ticket's creation — summary read
+Not reached: <source> — <why>
+Go?
+```
+
+What the user pasted still wins over what was fetched. Anything unreachable is listed under "Not reached", never guessed and never filled from memory. No connector and no browser tools → say so in the digest and ask for a paste (§2).
+
 ### 1. Parse arguments
 
 - If `$1` matches `<PREFIX>-<NUMBER>` and `ticketing.system != "none"` → treat as a ticket ID.
@@ -42,8 +63,8 @@ Skip the grill only when the ticket + spec already define testable acceptance cr
 In priority order:
 
 1. **Pasted inline** — if the invocation already contains the AC (any "Acceptance Criteria" heading, `Given/When/Then`, or numbered AC list), use it verbatim. Skip all fetching.
-2. **`ticketing.mcp`** set in config — call that MCP server to fetch the ticket. For `github`, fall back to `gh issue view <id> --json title,body,state`.
-3. **Otherwise** — ask the user to paste the body.
+2. **Collected in §0** — the body the ticketing connector returned (for `github`, `gh issue view <id> --json title,body,state`).
+3. **Otherwise** (nothing could be fetched) — ask the user to paste the body.
 
 Never paraphrase from training data even if you "remember" the ticket. Preserve typos and original formatting.
 
@@ -75,6 +96,12 @@ Example decomposition for AC: *"I can open a drawer to create a new price grid"*
 - `R1.4` (frontend): "Drawer closes and table refreshes on successful submit"
 
 If the user can't yet decide on a requirement's owner, mark it `mixed` and surface it in §5 Open questions.
+
+**Every requirement cites its source.** Under §1 Scope keep a `Requirement → source` table: requirement id, where it comes from (ticket, spec, call, QA comment) and the quoted line. Anything with no source line is not a requirement — it goes to §5 Open questions as "to ask". A §5 row says in its Decision column what is done while the question is open (the default taken) or that the work is blocked on it; only a blocking one is put to the user or drafted for the PM.
+
+**Mockup against spec.** Every difference between a mockup and the spec is a question to the user about which of the two is fresher — ask it now (a choice, recommended option first) and record the answer in §5. When the user does not say: labels from the spec, layout from the mockup.
+
+**Out of scope.** A finding outside the ticket is noted in §1 as out of scope. Never turn it into a follow-up ticket proposal.
 
 ### 4b. Estimate the ticket size — then confirm with the user
 
@@ -161,10 +188,14 @@ Next: /kosmo-sdlc:cycle TICKET-9
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Ticket body and spec slice are **verbatim**. Typos preserved.
 - Never invent ticket IDs, spec paths, Figma URLs, or commit hashes.
+- Collect the sources yourself (§0) and wait for the user's go on the "Collected" digest before writing the track. A pasted source wins over a fetched one; an unreachable one is listed, never guessed.
+- No requirement without a cited source line; what has none goes to §5 as "to ask". Every mockup/spec difference is asked, not decided. No follow-up ticket proposals.
 - Every required section exists in the output — even if its body is `TBD`. A missing section is a silent lie about state.
 - Frontmatter must validate against `schemas/track.schema.json` before write.
 - Size is **proposed by you, confirmed by the user.** Never auto-resolve to `s` (the lighter flow) without explicit user confirmation — that's the issue-#11 safety rule. When unconfirmed, default to `m`.
 - Never auto-stage or commit the track (it lives under gitignored `_/`).
 - File paths inside the body must be repo-relative markdown links so VSCode renders them clickable.
+- Run by this command (outside `/kosmo-sdlc:cycle`), the phase ends with its report and the `Next: /kosmo-sdlc:<phase> <TICKET>` line and does **not** start the next phase — the user may want to run it in a new chat to keep the context small. Only the cycle orchestrator advances on its own.

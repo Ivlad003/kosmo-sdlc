@@ -109,7 +109,7 @@ Tuning lives in the optional `sizing` block of `_/sdlc-config.md` (thresholds, a
 ## Inspirations and what we learned from them
 
 - **`/feature-track`** (the predecessor) — verbatim-everything discipline, append-only journal, TBD-not-omitted. Kept all of it.
-- **`/pr-comments`** — verdict-first replies, read-before-decide, no auto-resolve on `Applied`. Kept verbatim.
+- **`/pr-comments`** — verdict-first replies, read-before-decide. Kept; threads are now resolved after the reply, once the user has confirmed the verdict table.
 - **`/demo-video`** — Playwright helpers, log capture, fake-cursor overlays. Kept the helpers; split the demo from the assertions.
 - **`/qa-test-backend`** — parallel sub-agent phases with consolidated reporting. Adopted for `/kosmo-sdlc:review`.
 - **`/visual-qa`** — console + network log scanning. Adopted for `/kosmo-sdlc:validate`.

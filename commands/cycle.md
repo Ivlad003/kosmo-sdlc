@@ -13,7 +13,7 @@ The orchestrator. One invocation, end-to-end loop. Each phase runs as a sub-agen
 - `$1` (required): ticket ID, ticket URL, or freeform feature description.
 - `$2` (optional): spec path or URL (forwarded to intake).
 - `--resume` (optional): pick up at the last incomplete phase per `frontmatter.phase_log`. Default starts at intake (or skips intake if the track already exists).
-- `--auto` (optional): don't pause for user confirmation between phases. Even with `--auto`, the orchestrator still **stops** on gate failures.
+- `--auto` (optional): kept for compatibility. Advancing after a green phase is the default (§2 step 7) and needs no flag; `--auto` only skips the in-phase confirmations that name it. The orchestrator still **stops** on gate failures and on decisions that belong to the user.
 
 ## Sub-agents
 
@@ -31,6 +31,8 @@ Each phase has a dedicated sub-agent in `agents/`:
 
 **Worktree policy (cycle only):** each phase *may* run as a sub-agent in a git worktree for context isolation (see `using-git-worktrees` if available). This is **not** required for every skill or every manual `/kosmo-sdlc:*` command — only the **cycle orchestrator** uses worktrees between phases. If worktrees are unavailable, run the phase in-process following `agents/*.md`.
 
+**Ticket checkout (new ticket):** where the ticket's branch lives is decided by rule, not asked — see [implement §2](implement.md). Main checkout clean and its track closed → the branch is created there from the trunk; another track still open there → a worktree. The orchestrator says which in one line. Later phases find a ticket's worktree with `git worktree list` by `frontmatter.branch` and run there.
+
 ## Phase gates
 
 | Phase | Gate (must pass to advance) |
@@ -39,8 +41,8 @@ Each phase has a dedicated sub-agent in `agents/`:
 | implement | All non-`na` requirements `status: done`; pipeline green. |
 | validate | Assertions report has 0 failures; no new console errors / network 4xx-5xx. (For `size: s`: pipeline green — no assertions/demo.) |
 | review | No CRITICAL findings unaddressed. (HIGH allowed with explicit user ack under `--auto`.) |
-| pr | Branch pushed, PR opened, body populated, pipeline green. |
-| revalidate | All requirements still `done` against post-review code; spec hash unchanged or user ack'd drift. |
+| pr | Branch pushed, draft PR opened, body populated, pre-PR checks green, hand-over block complete (no empty slot). |
+| revalidate | All requirements still `done` against post-review code; spec hash unchanged or user ack'd drift; CI, quality gate and mergeability green. |
 
 ## Size-adaptive flow
 
@@ -65,6 +67,7 @@ Rules:
 
 - Read `_/sdlc-config.md` (frontmatter + Notes body). If missing → run `/kosmo-sdlc:init` first; abort the cycle if user declines.
 - Resolve the track filename from `$1`. If a track already exists and `--resume` not set → ask whether to update or start fresh.
+- **Collect the sources (intake §0) here, in the orchestrator:** the intake sub-agent cannot wait for the user. Read the ticket, its attachments, the spec and any call recording per [intake §0](intake.md), print the "Collected" digest, wait for the user's go, then pass the collected material to the intake sub-agent in its prompt. Skip when the track already exists.
 - **Planning first:** if `$1` is not a ticket id/URL, **or** the description is thin (no ACs, no Given/When/Then, no numbered criteria), **run or require `grill-me`** (default planning skill — not brainstorming) before intake unless the user already completed a grill in this thread. Under `--auto`, skip interactive grill and proceed to intake (user accepted thin scope).
 - **Optional multi-model:** if the user passed `--judge` or config `judge.on_cycle: true`, run `/kosmo-sdlc:judge plan` after grill / before intake when freeform.
 - After intake (or when resuming on an existing track), read `frontmatter.size` (absent ⇒ `m`):
@@ -83,7 +86,9 @@ For each phase in the **size-resolved** sequence (see §"Size-adaptive flow"):
    The Notes body of _/sdlc-config.md is project-specific guidance — treat it as
    binding instructions, not flavour. Do your phase per agents/<agent>.md. Return
    ONLY the updated track frontmatter (YAML) and a one-paragraph summary. Do not
-   commit. Do not push (except /kosmo-sdlc:pr-agent).
+   commit. Do not push (except /kosmo-sdlc:pr-agent). Write the summary and anything
+   meant for the user in <reply_language from _/sdlc-config.md, else the language
+   the user writes in>; texts to post (PR body, QA comment, commits) keep their own.
    ```
    After constructing the base prompt, read `phase_prompts.<phase>` from `_/sdlc-config.md` frontmatter. If it is non-null and non-empty, append the following block to the prompt:
    ```
@@ -97,7 +102,11 @@ For each phase in the **size-resolved** sequence (see §"Size-adaptive flow"):
 6. Check the gate.
    - Pass → continue to the next phase.
    - Fail → stop the cycle. Surface the report. Tell the user the concrete next action (run `/kosmo-sdlc:implement` again, address CRITICAL findings, etc.).
-7. If not `--auto`, ask "advance to <next-phase>?" before dispatching the next sub-agent.
+7. After a green gate, dispatch the next phase at once — no "advance to <next-phase>?" question, with or without `--auto`. Stop only on a failed gate (step 6) or on a decision that belongs to the user: a product decision, a narrowed reading of a ticket phrase, a deviation from the spec or spec drift, the `s` light-flow confirmation, a HIGH finding to defer. Ask that one question, then go on.
+
+   **Before any question, three tests.** Would the answer change what is done next? Is it missing from the ticket, the spec, the code and the track? Is there no default that the spec, the project's rules or an earlier answer already gives? Three times yes → ask, one question, recommended option first. Otherwise take the default, write it in §5 as a `DECIDE` row whose Decision names the default taken, and go on: it comes back in the hand-over block under "What could be reopened". The same tests apply to anything you propose to add to a text for someone else or to another agent's brief: what the reader already has, or will find in the track or the code, is left out.
+
+This auto-advance exists **only inside the cycle**. A phase run by its own command (`/kosmo-sdlc:implement <TICKET>` etc.) ends with its report and `Next: /kosmo-sdlc:<phase> <TICKET>` and starts nothing.
 
 ### 3. Final report
 
@@ -107,12 +116,14 @@ intake     ✅ (4 ACs → 7 requirements)
 implement  ✅ (7 requirements done · 12 commits · pipeline green)
 validate   ✅ (7/7 pass · 1 console warning surfaced)
 review     ✅ (1 CRITICAL applied · 2 HIGH applied · 1 HIGH deferred)
-pr         ✅ https://github.com/<org>/<repo>/pull/123
+pr         ✅ https://github.com/<org>/<repo>/pull/123 (draft)
 revalidate ✅ (CI green · PR approved · spec unchanged)
 
 Status: ready_to_merge
 Track:  _/tracks/TICKET-1.md
 ```
+
+Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — nothing of the sub-agent's block is dropped or summarised. A block returned in another language is rewritten in the reply language, the texts to post left word for word. What is printed is what the orchestrator writes to the track's `§8 Hand-over`.
 
 If a gate failed:
 
@@ -135,7 +146,9 @@ When the resolved track is an `l` mother (`children` non-empty):
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Never skip a gate, even under `--auto`.
+- Advance on green without asking; stop on red or on a decision that is the user's. Only this orchestrator auto-advances — a phase command run on its own never starts the next phase.
 - `size: s` skips the **review** phase but never the pipeline gate (implement, validate, pr all still demand green). Reducing rigor to `s` requires explicit user confirmation, even under `--auto`.
 - For `l`, the orchestrator is still the single writer of every track file (mother and children); sub-track sub-agents return deltas only.
 - Prefer worktree isolation for phase sub-agents when available; not mandatory. The orchestrator is the only writer of the track file.

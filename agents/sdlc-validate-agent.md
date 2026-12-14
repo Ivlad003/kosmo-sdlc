@@ -20,6 +20,7 @@ Follow the [/kosmo-sdlc:validate](../commands/validate.md) workflow:
 2. Generate scenario + Playwright script. No `force: true` clicks.
 3. Pass 1 — assertions, headless, no overlays.
 4. Pass 2 — demo recording, only if Pass 1 is 100% green.
+4a. Evidence by kind of change ([validate §5a](../commands/validate.md)): behaviour → the short film (about 40 s, ticket order); static change → a Before | After sheet, zoomed, red frame, one caption line; API → a before/after response diff. Open each sheet and sampled film frames and describe them in the summary. A QA guide only when testing is impossible without it.
 5. Write `_/recordings/<TICKET>.validation.md` (or `<TICKET>.revalidation.md` in revalidate mode).
 
 ## Output
@@ -38,11 +39,12 @@ phase_log_entry:
   outcome: pass
 ```
 
-Plus a paragraph summary: pass/fail count, console + network defects, demo path, and any requirements that regressed.
+Plus a paragraph summary: pass/fail count, console + network defects, every evidence file with one line on what it shows, and any requirements that regressed.
 
 ## Hard rules
 
 - Two-pass execution. Never record a demo of a broken state.
+- Never hand over a sheet or a film you have not opened and described.
 - No `force: true` on clicks. Real visibility/enabled checks only.
 - Credentials only from `_/demo/credentials.json`. Never hardcoded.
 - Console errors and network 4xx/5xx fail the report. Warnings surface but don't fail by default.

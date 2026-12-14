@@ -1,6 +1,6 @@
 ---
 description: Bootstrap kosmo-sdlc for a project. Detects what it can (package manager, scripts, ticketing prefix), then walks the user through a short questionnaire for the decisions that can't be detected (validation strategy, spec convention, ticketing system). Writes _/sdlc-config.md.
-argument-hint: "[--force] [--non-interactive]"
+argument-hint: "[--force] [--non-interactive] [--language <name>]"
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
 ---
 
@@ -13,6 +13,7 @@ Idempotent. Re-running diffs detected values against the on-disk file and asks b
 ## Arguments
 
 - `--force` (optional): overwrite an existing `_/sdlc-config.md` without prompting. Without it, init does a diff and asks per-field.
+- `--language <name>` (optional): change the reply language and nothing else. Sets `reply_language` in the existing `_/sdlc-config.md` (a code or a name; `auto` writes null = the language the user writes in), prints the new value and stops: no detection, no wizard. Without a config → run the full init first.
 - `--non-interactive` (optional): skip the wizard. Use detected values + safe defaults for everything. Intended for scripted runs; the user should re-run interactively the first time on a new project.
 
 ## Why markdown and not JSON
@@ -23,6 +24,7 @@ Agents read this file every time. JSON can't carry comments, can't hold the proj
 
 ### 1. Pre-flight
 
+- `--language <name>` given → read `_/sdlc-config.md`, set `reply_language`, validate, write, report the one line, stop. Nothing below runs.
 - `git rev-parse --is-inside-work-tree` to confirm we're in a git repo. If not, ask whether to `git init` first.
 - Check whether `_/sdlc-config.md` already exists.
   - Exists and no `--force` → read it, parse frontmatter, treat detected values as proposed updates the user can accept/reject per-field.
@@ -143,6 +145,8 @@ Questions, in order:
 
    Per-PR override is always available via `/kosmo-sdlc:pr <TICKET> --style <name>`.
 
+7a. **Reply language.** The language the agent writes to the user in: reports, questions, progress lines. Asked once here, so it is not corrected chat by chat. Options: the language the user is writing in now *(Recommended)*, `English`, other (free text), `auto` (null: follow the language of each message). Store as `reply_language`. It does not touch texts for other readers: commits, the PR, comments and tracks keep their own language. With `--non-interactive`: the language of the user's messages in this session, else null.
+
 8. **Session token budget (optional).** Soft max tokens for a session / Ralph run. Options: skip (null), `100000`, `200000`, `400000`, or free number. Store as `session.max_tokens`. Default `on_limit: handoff`.
 
 9. **Obsidian vault for handoff/memory (optional).** Path to local clone of personal vault (default remote `https://github.com/Ivlad003/obsidian-personal`). Empty = skip. Store under `session.vault.path`; `work_root: Work`; project name defaults to workspace folder.
@@ -199,6 +203,7 @@ Spec:           ticket-references-path (no default dir)
 Validation:     project-playwright @ http://localhost:3000
 Conventions:    <type>/<TICKET> branches · conventional commits · commit via <strategy> (<skill|command|prompt value>)
 PR body:        standard (per-PR override: /kosmo-sdlc:pr <TICKET> --style concise)
+Reply language: Ukrainian (change: /kosmo-sdlc:init --language <name>)
 Notes:          8 lines captured (see _/sdlc-config.md)
 Phase prompts:  implement ✅ · review ✅ · intake — · validate —
 
@@ -232,7 +237,7 @@ Shortcuts:
 
   /kosmo-sdlc:cycle <TICKET> [spec]           run all phases end-to-end, gated
   /kosmo-sdlc:cycle <TICKET> --resume         pick up at the last incomplete phase
-  /kosmo-sdlc:cycle <TICKET> --auto           don't pause between phases (still stops on gate fails)
+  /kosmo-sdlc:cycle <TICKET> --auto           also skip in-phase confirmations (phases advance on green anyway; still stops on gate fails)
 
 Where things live:
 

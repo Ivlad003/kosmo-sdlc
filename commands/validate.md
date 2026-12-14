@@ -139,11 +139,25 @@ Outcome: 7 passed, 0 failed, 0 skipped
 
 ### 5. Produce the stakeholder demo
 
-Only if Pass 1 is 100% green:
+Only if Pass 1 is 100% green, and only when the ticket changes behaviour (§5a — a static-only or API-only ticket gets its sheet or diff instead):
 
 - Pass 2 runs with overlays, fake cursor, section badges, slow-mo.
 - Output: `_/recordings/<TICKET>.<run-id>.webm`.
 - Also update a symlink `_/recordings/<TICKET>.latest.webm → <TICKET>.<run-id>.webm`.
+
+### 5a. Evidence by kind of change
+
+What is handed over depends on what changed; the demo above is only one of the kinds. Pick per change, all saved under `_/recordings/`:
+
+| Kind of change | Evidence |
+| -------------- | -------- |
+| Behaviour (a flow, an interaction, a state change) | A short film, about 40 s, in the ticket's order — the Pass 2 `.webm`, kept to the ticket's points. |
+| Static (layout, text, PDF) | A **Before \| After** sheet: the base branch next to this branch, zoomed on the change, a red frame around it, one caption line. No film. |
+| API | A before/after diff of the response; optionally Swagger before and after. Produced even when Playwright is skipped for a backend-only ticket. |
+
+- One sheet when everything stays readable on it; several, one per point, when it does not.
+- **Look before hand-over.** Open every sheet, and a few sampled frames of the film, and write one line in the report on what each shows. A sheet or frame that does not show the change legibly is redone, not handed over.
+- A **QA guide** only when testing is impossible without it (API, import, special data), as `step → result` lines and nothing else.
 
 ### 6. Update the track
 
@@ -165,7 +179,8 @@ On pass:
 ```
 Validation complete — _/recordings/TICKET-1.validation.md
 ✅ 7 passed · 0 failed · 0 skipped · 1 console warning
-Demo: _/recordings/TICKET-1.20260513-211900.webm
+Demo: _/recordings/TICKET-1.20260513-211900.webm — opens on the list, adds a grid, shows the new row
+Sheet: _/recordings/TICKET-1.header.before-after.png — the header label, old | new
 Next: /kosmo-sdlc:review TICKET-1
 ```
 
@@ -179,13 +194,16 @@ Next: /kosmo-sdlc:implement TICKET-1 --requirement R1.4
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - The Playwright and automated-checks tracks fire **in parallel** in a single batched `Agent` call. The coordinator is the single writer of the track frontmatter; sub-agents return deltas only.
 - Either track failing fails the whole phase. Don't paper over a red automated-checks track because Playwright was green (or vice versa).
 - No `force: true` on clicks. The demo is not the place to hide UI bugs.
 - Credentials only from `_/demo/credentials.json`. Never from inline strings, never from `.env`.
 - Console errors and network 4xx/5xx fail the report (warnings are surfaced but don't fail by default; the user can promote them via config).
 - The .webm is regenerated only when assertions pass. A demo of a broken state is worse than no demo.
+- Evidence follows the kind of change (§5a): film for behaviour, Before | After sheet for a static change, response diff for an API. Every sheet and sampled film frame is opened and described before hand-over. A QA guide only when testing is impossible without it.
 - The Playwright script is generated under `_/`, never under `apps/*/playwright/` or any other project-test directory. The script is throw-away; the report is the artifact.
 - When `validation.mode: manual` → exit with a `na` report; the validation phase is opted out at the project level. The user can re-run `/kosmo-sdlc:init` to change the mode if they later want UI checks.
 - When `frontmatter.size: s` → never author a Playwright scenario or record a `.webm`. Run the automated-checks (pipeline) track only and write a `na` demo report. The user explicitly chose the lighter flow at intake; don't second-guess it by spinning up a demo.
 - `standalone-playwright` mode means the host project does **not** need a `playwright.config.*`. A reachable `validation.base_url` is the only requirement. Don't refuse to validate just because the project lacks a Playwright setup.
+- Run by this command (outside `/kosmo-sdlc:cycle`), the phase ends with its report and the `Next: /kosmo-sdlc:<phase> <TICKET>` line and does **not** start the next phase — the user may want to run it in a new chat to keep the context small. Only the cycle orchestrator advances on its own.

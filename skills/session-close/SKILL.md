@@ -124,6 +124,7 @@ Why: a handful of recordings outweighs years of notes. 62 demos once turned a ma
 
 - `session.on_limit: handoff` and token/iteration budget reached (Ralph or long cycle)  
 - User: "close session", "handoff", "save to obsidian"  
+- User reports the ticket merged and handed over — run at once; verify the PR state first, and afterwards remove the ticket's own leftovers and list them (steps in `commands/session-close.md`)  
 - End of successful `/kosmo-sdlc:cycle` if `session.close_on_cycle_end: true`
 
 ## Completion criterion
