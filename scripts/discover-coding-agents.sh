@@ -105,7 +105,7 @@ EOF
   echo "| id | family | binary | version | headless |"
   echo "| --- | --- | --- | --- | --- |"
   for i in "${!IDS[@]}"; do
-    echo "| \`${IDS[$i]}\` | \`${FAMS[$i]}\` | \`${BINS[$i]}\` | ${VERS[$i]:—} | \`${HEADLESS[$i]}\` |"
+    echo "| \`${IDS[$i]}\` | \`${FAMS[$i]}\` | \`${BINS[$i]}\` | ${VERS[$i]:--} | \`${HEADLESS[$i]}\` |"
   done
   echo ""
   echo "## Judge policy"
