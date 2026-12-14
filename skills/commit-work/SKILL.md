@@ -16,7 +16,7 @@ Make commits that are easy to review and safe to ship:
 
 ## Inputs
 
-- Single commit or multiple commits? Default to multiple small commits when changes are unrelated.
+- Single commit or multiple commits? Default to multiple small commits when changes are unrelated. Decide the split yourself — don't offer options and wait; list the commits in the deliverable.
 - Commit style: **Conventional Commits** required.
 - Project profile: read `_/sdlc-config.md` if present. Use `overrides.pipeline_command` from its frontmatter if set; otherwise resolve the pipeline command at use site from `package.json:scripts.pipeline|ci|check` (first match), falling back to a chained `lint && typecheck && test && build`.
 
@@ -53,6 +53,7 @@ Make commits that are easy to review and safe to ship:
    - Else read `package.json:scripts` and run the first of `pipeline`, `ci`, `check`.
    - Else chain `lint && typecheck && test && build` (each from `package.json:scripts.*`; `typecheck` falls back to `tsc --noEmit` when `tsconfig.json` exists). Prefix every invocation with the detected package manager (npm/pnpm/yarn/bun).
    - Else (no clues at all) → ask the user for the known-good check command.
+   - Scope: run the narrowest part of the gate that covers what the staged change can break (the whole gate when unsure), once for a split of one already-verified diff rather than once per commit. Don't offer scopes and wait — choose, and name in the deliverable what ran and what did not.
    - **Don't commit on a red pipeline.** Fix and re-stage.
 
 7. **Write the commit message**
@@ -76,7 +77,7 @@ Make commits that are easy to review and safe to ship:
 - No `git add -A` / `git add .` blindly.
 - No commits of `.env`, lockfiles you didn't intend to bump, large binaries, or build artifacts.
 - No "Fix tests" / "Small edits" / "WIP" messages.
-- Always run the pipeline gate before each commit (the original `commit-work` skill suggested it; this version enforces it).
+- Always run the pipeline gate before committing, at the scope step 6 picks (the original `commit-work` skill suggested it; this version enforces it).
 - Conventional Commits subject ≤ 72 characters. Body wraps at 100.
 - Co-authored-by lines only when explicitly requested. Attribution defaults are user-configured.
 - **Never reference `_/` paths in commit messages** — no "see `_/tracks/TICKET-1.md`", no "per `_/recordings/...`", no mention of the track, scenario, or recordings. The kosmo-sdlc working directory is local and gitignored; commit messages get pushed to GitHub and must not leak it. Cite code paths, ticket ids, and behavior — not the working dir.
@@ -85,4 +86,4 @@ Make commits that are easy to review and safe to ship:
 
 - Final commit message(s).
 - Short summary per commit (what / why).
-- Commands used to stage and verify (`git diff --cached`, pipeline output).
+- Commands used to stage and verify (`git diff --cached`, pipeline output), as `Checks run: …; not run: …` and `Commits: …`.

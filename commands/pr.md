@@ -1,6 +1,6 @@
 ---
 description: Create the GitHub PR for the current ticket. Re-runs the pipeline gate, builds the PR body from the track frontmatter (AC checklist + links to validation + review reports), pushes the branch, and writes the PR URL back to the track.
-argument-hint: "<ticket-id> [--draft] [--reviewers user1,user2] [--style concise|standard]"
+argument-hint: "<ticket-id> [--reviewers user1,user2] [--style concise|standard]"
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 ---
 
@@ -11,7 +11,7 @@ Phase 5 of the cycle. Turns the track + branch into a PR with a body the reviewe
 ## Arguments
 
 - `$1` (required): ticket ID.
-- `--draft` (optional): open as a draft PR. Default is ready-for-review.
+- The PR is always opened as a **draft**; the user moves it to ready. (`--draft` is still accepted and changes nothing.)
 - `--reviewers <list>` (optional): comma-separated GitHub usernames to request review from.
 - `--style <concise|standard>` (optional): override `pr.body_style` from `_/sdlc-config.md` for this run. Defaults to the config value, which itself defaults to `standard` when unset.
 
@@ -26,11 +26,19 @@ Phase 5 of the cycle. Turns the track + branch into a PR with a body the reviewe
 
 ## Workflow
 
-### 1. Re-run the pipeline gate
+### 1. Preflight, then re-run the pipeline gate
 
-Resolve the pipeline command (same order as `/kosmo-sdlc:implement`: `overrides.pipeline_command` → `package.json:scripts.pipeline|ci|check` → chained `lint && typecheck && test && build`). Apply the **lint-coverage guarantee** (see [init-detection.md](../docs/init-detection.md#pipeline-command)): if the resolved command doesn't already lint, append the detected lint step so the gate can't open a PR that CI will reject on style. Run it. On failure → abort with the output. The user fixes and re-runs.
+Before anything is pushed:
 
-**Record the result as evidence, then gate on it.** Capture the exact command run, its exit code, and the summary/last line of output. Append a journal row: `Pre-PR gate: <command> — exit 0 (<one-line summary>)`. If lint was unavailable, record `lint: none (no lint capability detected)` so the skip is visible rather than silent. Do **not** proceed to `gh pr create` without a recorded exit-0 gate row — "the pipeline passed" is only credible when the green output is in the journal.
+- Fetch the trunk (the resolved default branch) and check the branch against `origin/<default_branch>`: conflicts or a stale base are fixed now, not found by CI.
+- If the project keeps a migration journal (an index of the migration files), check it against the files: one entry per file and one file per entry, new entries at the tail. The Notes body's own migration checklist wins where it has one.
+- Run what the project's CI runs. Take the commands from `_/sdlc-config.md` (`overrides.pipeline_command`, plus the pre-PR checks the Notes body names — uncached lint, dead-code, duplication, …). If the config does not say what CI runs, say so in the report; do not invent a command.
+
+**Scope and split are chosen, not asked.** Do not offer check scopes or a commit split and wait for an answer. Run every check CI runs that this diff can break (when unsure, run it); a check the diff cannot affect goes under "not run" with the reason. Split the commits logically. Print both in the report (`Checks run: …; not run: …`, `Commits: …`) and go on.
+
+Resolve the pipeline command (same order as `/kosmo-sdlc:implement`: `overrides.pipeline_command` → `package.json:scripts.pipeline|ci|check` → chained `lint && typecheck && test && build`). Apply the **lint-coverage guarantee** (see [init-detection.md](../docs/init-detection.md#pipeline-command)): if the resolved command doesn't already lint, append the detected lint step so the gate can't open a PR that CI will reject on style. Run it at the scope chosen above. On failure → abort with the output. The user fixes and re-runs.
+
+**Record the result as evidence, then gate on it.** Capture the exact command(s) run, the exit code, and the summary/last line of output; record what was not run and why. Append a journal row: `Pre-PR gate: <command> — exit 0 (<one-line summary>)`. If lint was unavailable, record `lint: none (no lint capability detected)` so the skip is visible rather than silent. Do **not** proceed to `gh pr create` without a recorded exit-0 gate row — "the pipeline passed" is only credible when the green output is in the journal.
 
 ### 2. Stage and commit if there are unstaged changes
 
@@ -86,11 +94,21 @@ Same data sources as standard, stripped to one screen:
 gh pr create \
   --title "<type>(<TICKET>): <title>" \
   --body "$(cat <pr-body>)" \
-  ${DRAFT:+--draft} \
+  --draft \
   ${REVIEWERS:+--reviewer "$REVIEWERS"}
 ```
 
 Title format derives from the track's commit type (feat / fix / refactor / chore / docs) and the ticket id. If `ticketing.system: "none"` in `_/sdlc-config.md` → omit the `(<TICKET>)` scope.
+
+### 5a. Watch the PR after the push
+
+After this push — and after every later push to the PR — watch, yourself:
+
+- CI: `gh pr checks <PR> --watch`.
+- The Sonar / quality gate, when the project has one (it shows among the PR checks, or the Notes body names it).
+- Mergeability: `gh pr view <PR> --json mergeable,mergeStateStatus`.
+
+A red check, a quality-gate finding or a conflict is fixed in this same PR (fix → checks → commit → push → watch again). Never report "ready" on a red gate; if it cannot be made green here, the report says what is red and why.
 
 ### 6. Update the track
 
@@ -102,17 +120,44 @@ Title format derives from the track's commit type (feat / fix / refactor / chore
 ### 7. Report
 
 ```
-PR opened: https://github.com/<org>/<repo>/pull/123
+PR opened (draft): https://github.com/<org>/<repo>/pull/123
 Title: feat(TICKET-1): Add prices grid to customer page
-Status: ready for review · 7/7 requirements done · 0 CRITICAL findings
+Status: draft · 7/7 requirements done · 0 CRITICAL findings · CI ✅ · quality gate ✅ · mergeable ✅
+Checks run: lint, typecheck, backend tests, build; not run: e2e (not in CI, diff cannot affect it)
+Commits: feat(TICKET-1): … · test(TICKET-1): …
 Next:
   - /kosmo-sdlc:pr-comments 123 — when reviewers (human or bot) comment
   - /kosmo-sdlc:revalidate TICKET-1 — once the PR is approved and CI is green, before merge
 ```
 
+Then, in the same message, the **hand-over block**. Four fixed slots; the phase is **not done while a slot is empty** (a slot may say "none", with the reason). It is a draft for the user to post — this command never posts it anywhere.
+
+1. **Readiness verdict** — is everything the ticket asks done (name what is not); did the spec change since intake (re-hash the slice against `frontmatter.spec.hash`); what could be reopened, and why.
+2. **QA comment** — the full text, rendered (never in a code fence), in this shape:
+
+   > Hi @<QA>, in this PR <link>:
+   >
+   > - 2–4 bullets following the ticket's or QA's points
+   >
+   > Not done: … *(only when something the ticket asks is not done)*
+   >
+   > Worth knowing: … *(only for a place QA could really take for a bug)*
+   >
+   > Available on dev for testing.
+   >
+   > Thanks.
+
+   `<QA>` is the tester the Notes body or the ticket names. No deploy mechanics, no requests to QA.
+3. **Attachments** — the validation evidence (film, Before | After sheets, response diff, QA guide), already copied to `~/Downloads` and listed by file name.
+4. **Post-merge operations** — the user's own steps, in order, with the exact migration command (and any other command the Notes body gives for this kind of change), or "none". A command the Notes body does not give is named as missing, not invented.
+
 ## Hard rules
 
-- Pipeline must pass before opening the PR. No exceptions. The gate must include lint (lint-coverage guarantee) and its exit-0 result must be recorded in the journal before `gh pr create` — a remembered "it passed" is not evidence.
+- The pre-PR checks must pass before opening the PR. No exceptions. They must include lint (lint-coverage guarantee) and every CI check this diff can break; the exit-0 results must be recorded in the journal before `gh pr create` — a remembered "it passed" is not evidence.
+- Never wait for an answer on check scope or commit split: choose, print `Checks run / not run` and `Commits`, go on.
+- Always a draft PR. Moving it to ready is the user's action.
+- After every push watch CI, the quality gate and mergeability; fix findings in the same PR; never say "ready" on a red gate.
+- The hand-over block (§7) has no empty slot, and is never posted by this command.
 - Never open a PR with unaddressed CRITICAL review findings.
 - Never `--force` push; never push to the resolved default branch.
 - The PR body must be derived from the track — don't paraphrase the AC table; quote it. Reviewers need to see the same text the implementer worked from.
@@ -121,3 +166,4 @@ Next:
 - Don't assign reviewers without explicit `--reviewers` flag — different teams have different ownership conventions.
 - If the GitHub repo lacks a PR template at `.github/pull_request_template.md`, just use the `templates/pr-body.template.md` render. Don't try to create one for the user.
 - The body style is a rendering choice, not a content choice. Whichever template you pick, the AC checklist must be quoted verbatim from the track — concise drops sections, never paraphrases them.
+- Run by this command (outside `/kosmo-sdlc:cycle`), the phase ends with its report and the `Next: /kosmo-sdlc:<phase> <TICKET>` line and does **not** start the next phase — the user may want to run it in a new chat to keep the context small. Only the cycle orchestrator advances on its own.
