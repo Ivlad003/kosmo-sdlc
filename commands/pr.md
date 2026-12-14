@@ -160,6 +160,8 @@ Thanks.
 ---
 
    `<QA>` is the tester the Notes body or the ticket names. No deploy mechanics, no requests to QA.
+
+   **The project's own message rules win.** When the project has a skill for messages to people (one in `.claude/skills/`, such as `msg`, or one the Notes body names), write the QA comment through it: its card for QA, its sent examples and its learned rules decide the greeting, the sign-off and the wording, and the shape above is only the fallback for a project without one. On a reopened ticket the bullets answer QA's points under QA's own numbers (`1. Fixed: …`), never a new list of ours.
 3. **Attachments** — the validation evidence (film, Before | After sheets, response diff, QA guide), already copied to `~/Downloads` and listed by file name.
 4. **Post-merge operations** — the user's own steps, in order, with the exact migration command (and any other command the Notes body gives for this kind of change), or "none". A command the Notes body does not give is named as missing, not invented.
 

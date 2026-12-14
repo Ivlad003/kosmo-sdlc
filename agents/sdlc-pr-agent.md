@@ -27,7 +27,7 @@ Follow the [/kosmo-sdlc:pr](../commands/pr.md) workflow:
    - Test plan is `standard`-only.
 5. `gh pr create --draft` with the rendered body — always a draft; the user moves it to ready.
 6. Watch CI, the quality gate (if the project has one) and mergeability after the push; fix findings in the same PR and watch again. Never report ready on a red gate.
-7. Build the hand-over block ([pr §7](../commands/pr.md)): the three-line readiness verdict, full QA comment (plain text, no quote, no code fence), attachments copied to `~/Downloads`, post-merge operations. No empty slot. Write it in the reply language the brief names; the texts to post keep their own. The orchestrator stores the block in the track's `§8 Hand-over`.
+7. Build the hand-over block ([pr §7](../commands/pr.md)): the three-line readiness verdict, full QA comment (plain text, no quote, no code fence; written through the project's message skill when it has one), attachments copied to `~/Downloads`, post-merge operations. No empty slot. Write it in the reply language the brief names; the texts to post keep their own. The orchestrator stores the block in the track's `§8 Hand-over`.
 
 ## Output
 
