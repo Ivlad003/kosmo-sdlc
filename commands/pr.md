@@ -115,7 +115,8 @@ A red check, a quality-gate finding or a conflict is fixed in this same PR (fix 
 - `frontmatter.pr` → the PR URL.
 - `frontmatter.status` → `in_review`.
 - Append journal row: `PR opened: <url>. Awaiting review.`
-- Update "Where we at": "PR open; waiting for review. Run `/kosmo-sdlc:pr-comments <PR>` to walk reviewer threads."
+- Update "Where we at": "PR open; waiting for review. Run `/kosmo-sdlc:pr-comments <PR>` to walk reviewer threads. Hand-over block: §8."
+- `§8 Hand-over` ← the hand-over block of step 7, as printed, under a first line `As of <short SHA> · <date>`. It replaces the previous block. A track made before this section existed gets the section added at its end.
 
 ### 7. Report
 
@@ -133,6 +134,8 @@ Next:
 Then, in the same message, the **hand-over block**. Four fixed slots; the phase is **not done while a slot is empty** (a slot may say "none", with the reason). It is a draft for the user to post — this command never posts it anywhere.
 
 **Language.** Everything addressed to the user — the summary lines, the slot labels, the verdict, the notes around the drafts — is in the language the user writes in. Only a text someone else will read (the QA comment, the PR body, a commit message) keeps the language of its destination. English reports, tracks and sub-agent output do not set the language of the reply: a block that comes back from a sub-agent in another language is rewritten in the user's language, with the texts to post left word for word.
+
+**Kept in the track.** The block is written to the track's `§8 Hand-over` (step 6), so it does not live in one chat. When the user asks in any chat whether the ticket is ready, what to send QA or what to attach: read §8, compare its `As of` SHA with the branch head. Same → print §8 as it is. Moved → refresh the block, write it back, print it. Never rebuild it from what the chat remembers, and never send the user to the chat that produced it.
 
 1. **Readiness verdict** — three answers, each on its own line, none merged into a bare "ready":
    - **Done as asked** — is everything the ticket and the spec ask done; name what was compared (the ticket's points, the spec slice, the mock-up) and what is not done.
@@ -166,7 +169,7 @@ Thanks.
 - Never wait for an answer on check scope or commit split: choose, print `Checks run / not run` and `Commits`, go on.
 - Always a draft PR. Moving it to ready is the user's action.
 - After every push watch CI, the quality gate and mergeability; fix findings in the same PR; never say "ready" on a red gate.
-- The hand-over block (§7) has no empty slot, and is never posted by this command.
+- The hand-over block (§7) has no empty slot, is never posted by this command, and is stored in the track's §8 each time it is printed.
 - The reply to the user, the hand-over block's labels included, is in the user's language; only the texts to post keep theirs. The QA comment is never shown as a quote or in a code fence.
 - Never open a PR with unaddressed CRITICAL review findings.
 - Never `--force` push; never push to the resolved default branch.

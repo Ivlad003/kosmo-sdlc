@@ -62,7 +62,8 @@ If everything passes:
 
 - `frontmatter.status` → `ready_to_merge`.
 - Append journal row: `Revalidation pass — N/N requirements green; PR approved; CI green; spec unchanged.`
-- Update "Where we at": "Ready to merge. Merge the PR via `gh pr merge <pr>` or the GitHub UI."
+- Update "Where we at": "Ready to merge. Merge the PR via `gh pr merge <pr>` or the GitHub UI. Hand-over block: §8."
+- `§8 Hand-over` ← the hand-over block refreshed for this state ([pr §7](pr.md)), in place of the previous one.
 
 If something fails:
 

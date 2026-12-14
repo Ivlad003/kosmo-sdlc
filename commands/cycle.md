@@ -121,7 +121,7 @@ Status: ready_to_merge
 Track:  _/tracks/TICKET-1.md
 ```
 
-Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — nothing of the sub-agent's block is dropped or summarised. The reply is in the user's language ([pr §7](pr.md), Language): a block returned in another language is rewritten, the texts to post left word for word.
+Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — nothing of the sub-agent's block is dropped or summarised. The reply is in the user's language ([pr §7](pr.md), Language): a block returned in another language is rewritten, the texts to post left word for word. What is printed is what the orchestrator writes to the track's `§8 Hand-over`.
 
 If a gate failed:
 

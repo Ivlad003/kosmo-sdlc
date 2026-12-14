@@ -104,3 +104,7 @@ Statuses: `DECIDE` · `✅ RESOLVED` · `DEFERRED`
 | Date | Phase | Author | Note |
 | ---- | ----- | ------ | ---- |
 | {{TODAY}} | intake | {{AUTHOR}} | Track created. |
+
+## §8 Hand-over
+
+_Empty until `/kosmo-sdlc:pr`. Holds the last hand-over block as printed (readiness verdict, QA comment, attachments, post-merge operations), first line `As of <short SHA> · <date>`. Replaced, never appended, by `pr`, `pr-comments` and `revalidate`._
