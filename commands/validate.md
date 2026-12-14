@@ -194,6 +194,7 @@ Next: /kosmo-sdlc:implement TICKET-1 --requirement R1.4
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - The Playwright and automated-checks tracks fire **in parallel** in a single batched `Agent` call. The coordinator is the single writer of the track frontmatter; sub-agents return deltas only.
 - Either track failing fails the whole phase. Don't paper over a red automated-checks track because Playwright was green (or vice versa).
 - No `force: true` on clicks. The demo is not the place to hide UI bugs.

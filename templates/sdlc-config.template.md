@@ -34,6 +34,12 @@ conventions:
 pr:
   body_style: {{PR_BODY_STYLE}}           # standard (full tables) | concise (one-liners + AC checklist only)
 
+# Language of everything the agent writes TO THE USER: reports, questions, progress
+# lines, the labels of the hand-over block. null = the language the user writes in.
+# Texts for other readers (commits, PR, comments, tracks) keep their own language.
+# Change it with `/kosmo-sdlc:init --language <name>`, or edit this line.
+reply_language: {{REPLY_LANGUAGE_OR_NULL}}   # e.g. uk | ru | en | "Brazilian Portuguese"
+
 # Pinned overrides — leave null to re-detect on every run. Fill in only when
 # detection picks the wrong value (e.g. several plausible "pipeline" scripts).
 overrides:

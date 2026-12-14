@@ -133,7 +133,7 @@ Next:
 
 Then, in the same message, the **hand-over block**. Four fixed slots; the phase is **not done while a slot is empty** (a slot may say "none", with the reason). It is a draft for the user to post — this command never posts it anywhere.
 
-**Language.** Everything addressed to the user — the summary lines, the slot labels, the verdict, the notes around the drafts — is in the language the user writes in. Only a text someone else will read (the QA comment, the PR body, a commit message) keeps the language of its destination. English reports, tracks and sub-agent output do not set the language of the reply: a block that comes back from a sub-agent in another language is rewritten in the user's language, with the texts to post left word for word.
+**Language.** The block's labels, verdict and notes follow the reply language (Hard rules). The texts to post inside it — the QA comment — keep their own language, word for word, also when a sub-agent returned the block in another one.
 
 **Questions in a text to post.** A question to the PM, QA or the client goes into a comment only when the work is blocked on it and it is not already asked (the ticket body, an earlier comment, §5). A point whose default is already taken is not repeated as a question: it is one `Worth knowing` line when the reader could take the behaviour for a bug, and nothing otherwise.
 
@@ -169,12 +169,13 @@ Thanks.
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - The pre-PR checks must pass before opening the PR. No exceptions. They must include lint (lint-coverage guarantee) and every CI check this diff can break; the exit-0 results must be recorded in the journal before `gh pr create` — a remembered "it passed" is not evidence.
 - Never wait for an answer on check scope or commit split: choose, print `Checks run / not run` and `Commits`, go on.
 - Always a draft PR. Moving it to ready is the user's action.
 - After every push watch CI, the quality gate and mergeability; fix findings in the same PR; never say "ready" on a red gate.
 - The hand-over block (§7) has no empty slot, is never posted by this command, and is stored in the track's §8 each time it is printed.
-- The reply to the user, the hand-over block's labels included, is in the user's language; only the texts to post keep theirs. The QA comment is never shown as a quote or in a code fence.
+- The QA comment is never shown as a quote or in a code fence.
 - Never open a PR with unaddressed CRITICAL review findings.
 - Never `--force` push; never push to the resolved default branch.
 - The PR body must be derived from the track — don't paraphrase the AC table; quote it. Reviewers need to see the same text the implementer worked from.

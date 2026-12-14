@@ -87,8 +87,8 @@ For each phase in the **size-resolved** sequence (see §"Size-adaptive flow"):
    binding instructions, not flavour. Do your phase per agents/<agent>.md. Return
    ONLY the updated track frontmatter (YAML) and a one-paragraph summary. Do not
    commit. Do not push (except /kosmo-sdlc:pr-agent). Write the summary and anything
-   meant for the user in <the language the user writes in>; texts to post
-   (PR body, QA comment, commits) keep their own language.
+   meant for the user in <reply_language from _/sdlc-config.md, else the language
+   the user writes in>; texts to post (PR body, QA comment, commits) keep their own.
    ```
    After constructing the base prompt, read `phase_prompts.<phase>` from `_/sdlc-config.md` frontmatter. If it is non-null and non-empty, append the following block to the prompt:
    ```
@@ -123,7 +123,7 @@ Status: ready_to_merge
 Track:  _/tracks/TICKET-1.md
 ```
 
-Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — nothing of the sub-agent's block is dropped or summarised. The reply is in the user's language ([pr §7](pr.md), Language): a block returned in another language is rewritten, the texts to post left word for word. What is printed is what the orchestrator writes to the track's `§8 Hand-over`.
+Below it, print the pr phase's hand-over block ([pr §7](pr.md)) in full, refreshed after revalidate — nothing of the sub-agent's block is dropped or summarised. A block returned in another language is rewritten in the reply language, the texts to post left word for word. What is printed is what the orchestrator writes to the track's `§8 Hand-over`.
 
 If a gate failed:
 
@@ -146,6 +146,7 @@ When the resolved track is an `l` mother (`children` non-empty):
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Never skip a gate, even under `--auto`.
 - Advance on green without asking; stop on red or on a decision that is the user's. Only this orchestrator auto-advances — a phase command run on its own never starts the next phase.
 - `size: s` skips the **review** phase but never the pipeline gate (implement, validate, pr all still demand green). Reducing rigor to `s` requires explicit user confirmation, even under `--auto`.

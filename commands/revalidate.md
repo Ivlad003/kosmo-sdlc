@@ -83,7 +83,7 @@ Demo: _/recordings/TICKET-1.20260513-220500.final.webm
 Next: gh pr merge <PR> (or merge via the GitHub UI)
 ```
 
-Below it, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md), refreshed for the state after revalidate and in the user's language: the question the user asks at this point is "can I merge and hand it over", and the block is the answer.
+Below it, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md), refreshed for the state after revalidate: the question the user asks at this point is "can I merge and hand it over", and the block is the answer.
 
 On blocked — surface the specific blocker and point at its fix command:
 
@@ -102,6 +102,7 @@ Other common blockers and their next steps:
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Never auto-merge the PR. `ready_to_merge` is a state, not an action.
 - Never skip drift detection when `frontmatter.spec.hash` is set.
 - Never report green when console errors or network 4xx/5xx surfaced during validation.

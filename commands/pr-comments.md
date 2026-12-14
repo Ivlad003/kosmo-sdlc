@@ -153,10 +153,11 @@ Next:
   - /kosmo-sdlc:revalidate TICKET-1 — once the PR is approved and CI is green, before merge
 ```
 
-Below the summary, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md) again, refreshed for the new state (the three-line readiness verdict, full QA comment, attachments, post-merge operations), in the user's language as that section says, and write it to the track's `§8 Hand-over` in place of the previous one.
+Below the summary, print the hand-over block of [`/kosmo-sdlc:pr` §7](pr.md) again, refreshed for the new state (the three-line readiness verdict, full QA comment, attachments, post-merge operations), and write it to the track's `§8 Hand-over` in place of the previous one.
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Never post a reply that doesn't start with a verdict from the table above.
 - Never apply a code change without first reading the cited file at the cited line.
 - One confirmation — of the verdict table — and nothing after it: fix, commit, push, reply, resolve and the hand-over block follow without another question. Nothing is edited, pushed or posted before that confirmation.

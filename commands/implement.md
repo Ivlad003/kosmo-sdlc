@@ -134,6 +134,7 @@ Next: /kosmo-sdlc:validate TICKET-1
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Frontmatter must stay schema-valid after every write.
 - Never mark a requirement `done` without `evidence` set.
 - Never disable the pipeline silently. `--no-pipeline` requires the user to type it.

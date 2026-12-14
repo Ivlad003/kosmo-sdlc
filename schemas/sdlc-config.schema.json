@@ -7,6 +7,10 @@
   "additionalProperties": false,
   "properties": {
     "detected_at": { "type": "string", "format": "date" },
+    "reply_language": {
+      "type": ["string", "null"],
+      "description": "Language of everything the agent writes to the user (reports, questions, the labels of the hand-over block): a code or a name, e.g. \"uk\", \"Russian\". null or absent = the language the user writes in. Texts for other readers (commits, PR, comments, tracks) are not affected. Set by the init wizard; changed with /kosmo-sdlc:init --language <name> or by hand."
+    },
     "ticketing": {
       "type": "object",
       "required": ["system"],

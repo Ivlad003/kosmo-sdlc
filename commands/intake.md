@@ -188,6 +188,7 @@ Next: /kosmo-sdlc:cycle TICKET-9
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Ticket body and spec slice are **verbatim**. Typos preserved.
 - Never invent ticket IDs, spec paths, Figma URLs, or commit hashes.
 - Collect the sources yourself (§0) and wait for the user's go on the "Collected" digest before writing the track. A pasted source wins over a fetched one; an unreachable one is listed, never guessed.

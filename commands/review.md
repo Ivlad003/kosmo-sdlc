@@ -150,6 +150,7 @@ Next: /kosmo-sdlc:pr TICKET-1
 
 ## Hard rules
 
+- **Reply language.** Write to the user in `reply_language` from `_/sdlc-config.md` (unset → the language the user writes in), whatever language the track, the reports and the sub-agent output are in. Texts for other readers — commits, the PR, comments, the track — keep their own language. When the user asks for another language, switch and save it to `reply_language`.
 - Never declare the review "pass" with unaddressed CRITICAL findings.
 - Reviewer sub-agents fan out **in parallel** and are scoped to review only — they never apply fixes.
 - The fix sub-agent runs **sequentially after** review, in its own context, and **never writes frontmatter** — the coordinator is the single writer.
